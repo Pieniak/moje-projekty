@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QMT Playground</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 40%, #2c5364 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            padding: 30px 20px;
+            position: relative;
+        }
+        h1 {
+            color: #f5af19;
+            font-size: 3rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+            margin-bottom: 8px;
+            animation: fadeIn 1s ease-in;
+            letter-spacing: 6px;
+            text-align: center;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.85);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            animation: fadeIn 1.5s ease-in;
+            text-align: center;
+        }
+
+        /* Playground scene */
+        .playground {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            height: 250px;
+            margin: 25px 0;
+            animation: fadeIn 2s ease-in;
+            background: linear-gradient(135deg, #0f2027 0%, #1a3a4a 50%, #2c5364 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(245,175,25,0.2);
+        }
+        .playground-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #f5af19;
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(245,175,25,0.3);
+            white-space: nowrap;
+            letter-spacing: 4px;
+        }
+        .code-line {
+            position: absolute;
+            color: rgba(245,175,25,0.15);
+            font-family: monospace;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            animation: scrollCode 15s linear infinite;
+        }
+        .code-line:nth-child(1) { top: 15px; animation-delay: 0s; }
+        .code-line:nth-child(2) { top: 45px; animation-delay: -3s; }
+        .code-line:nth-child(3) { top: 75px; animation-delay: -6s; }
+        .code-line:nth-child(4) { bottom: 75px; animation-delay: -9s; }
+        .code-line:nth-child(5) { bottom: 45px; animation-delay: -12s; }
+        .code-line:nth-child(6) { bottom: 15px; animation-delay: -2s; }
+        @keyframes scrollCode {
+            0% { left: 100%; }
+            100% { left: -100%; }
+        }
+        .orbit-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #f5af19;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(245,175,25,0.5);
+        }
+        .orbit-dot:nth-child(7) { animation: orbit1 6s linear infinite; }
+        .orbit-dot:nth-child(8) { animation: orbit2 8s linear infinite; }
+        .orbit-dot:nth-child(9) { animation: orbit3 10s linear infinite; }
+        @keyframes orbit1 {
+            0% { top: 50%; left: 10%; }
+            25% { top: 10%; left: 50%; }
+            50% { top: 50%; left: 90%; }
+            75% { top: 90%; left: 50%; }
+            100% { top: 50%; left: 10%; }
+        }
+        @keyframes orbit2 {
+            0% { top: 20%; left: 20%; }
+            25% { top: 20%; left: 80%; }
+            50% { top: 80%; left: 80%; }
+            75% { top: 80%; left: 20%; }
+            100% { top: 20%; left: 20%; }
+        }
+        @keyframes orbit3 {
+            0% { top: 50%; left: 50%; }
+            25% { top: 15%; left: 70%; }
+            50% { top: 50%; left: 30%; }
+            75% { top: 85%; left: 60%; }
+            100% { top: 50%; left: 50%; }
+        }
+        .rocket {
+            position: absolute;
+            font-size: 2rem;
+            animation: rocketFly 8s ease-in-out infinite;
+        }
+        @keyframes rocketFly {
+            0% { bottom: 10px; right: 10px; transform: rotate(-45deg); opacity: 1; }
+            40% { bottom: 200px; right: 300px; transform: rotate(-45deg); opacity: 1; }
+            50% { opacity: 0; }
+            51% { bottom: 10px; right: 10px; opacity: 0; }
+            60% { opacity: 1; }
+            100% { bottom: 10px; right: 10px; transform: rotate(-45deg); opacity: 1; }
+        }
+
+        /* Progress bar */
+        .reno-section {
+            margin: 25px 0;
+            animation: fadeIn 2s ease-in;
+            text-align: center;
+        }
+        .reno-title {
+            color: #f5af19;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            width: 350px;
+            height: 25px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin: 0 auto;
+            position: relative;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f5af19, #f12711);
+            border-radius: 15px;
+            width: 0%;
+            animation: fillUp 3s ease-out 1s forwards;
+            position: relative;
+        }
+        .progress-fill::after {
+            content: 'BUILDING...';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+        @keyframes fillUp {
+            0% { width: 0%; }
+            100% { width: 35%; }
+        }
+        .progress-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Tech tools corner */
+        .tools-corner {
+            position: fixed;
+            left: 25px;
+            bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 2.5rem;
+        }
+        .tools-corner span {
+            animation: toolSwing 2s ease-in-out infinite;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .tools-corner span:nth-child(1) { animation-delay: 0s; }
+        .tools-corner span:nth-child(2) { animation-delay: 0.4s; }
+        .tools-corner span:nth-child(3) { animation-delay: 0.8s; }
+        @keyframes toolSwing {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+
+        /* QMT corner */
+        .qmt-corner {
+            position: fixed;
+            right: 25px;
+            top: 25px;
+            font-size: 3rem;
+            animation: sparkleIcon 2s ease-in-out infinite;
+            cursor: pointer;
+        }
+        @keyframes sparkleIcon {
+            0%, 100% { filter: brightness(1); transform: rotate(0deg); }
+            50% { filter: brightness(1.3); transform: rotate(5deg); }
+        }
+
+        /* Floating particles */
+        .sparkles {
+            position: fixed;
+            font-size: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: #f5af19;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            50% { transform: translateY(-25px) rotate(180deg); opacity: 0.4; }
+        }
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.5); }
+        }
+        .click-emoji {
+            position: fixed;
+            font-size: 2.5rem;
+            animation: pop 0.6s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; letter-spacing: 3px; }
+            .subtitle { font-size: 1rem; }
+            .playground { height: 180px; }
+            .playground-title { font-size: 1.5rem; letter-spacing: 2px; }
+            .progress-bar { width: 280px; }
+            .tools-corner { left: 10px; bottom: 10px; font-size: 1.8rem; }
+            .qmt-corner { right: 10px; top: 10px; font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="qmt-corner" onclick="explode(event, ['&#x2728;','&#x1F680;','&#x1F4BB;','&#x2B50;'])">&#x1F680;</div>
+
+    <div class="tools-corner">
+        <span onclick="explode(event, ['&#x1F4BB;','&#x2728;','&#x1F4A1;'])">&#x1F4BB;</span>
+        <span onclick="explode(event, ['&#x2699;','&#x2728;','&#x1F527;'])">&#x2699;&#xFE0F;</span>
+        <span onclick="explode(event, ['&#x1F310;','&#x2728;','&#x1F4E1;'])">&#x1F310;</span>
+    </div>
+
+    <h1>QUANTUM<br>MEDIA<br>TECHNOLOGIES</h1>
+    <p class="subtitle">Building the Future with AI & Innovation</p>
+
+    <div class="reno-section">
+        <div class="reno-title">&#x1F6E0;&#xFE0F; Application in Progress &#x1F6E0;&#xFE0F;</div>
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        <div class="progress-label">Something amazing is coming soon...</div>
+    </div>
+
+    <div class="playground">
+        <div class="code-line">&lt;div class="qmt"&gt; { building: true, innovation: "AI" } &lt;/div&gt;</div>
+        <div class="code-line">const future = await QMT.build({ type: "playground" });</div>
+        <div class="code-line">function transform(ideas) { return innovative.products; }</div>
+        <div class="code-line">deploy --production --scale global --ai powered</div>
+        <div class="code-line">npm run build && vercel --prod // shipping to the future</div>
+        <div class="code-line">git commit -m "Building digital solutions for tomorrow"</div>
+        <div class="playground-title">PLAYGROUND</div>
+        <div class="orbit-dot"></div>
+        <div class="orbit-dot"></div>
+        <div class="orbit-dot"></div>
+        <div class="rocket">&#x1F680;</div>
+    </div>
+
+    <script>
+        // Floating sparkles
+        const bgEmojis = ['&#x2728;', '&#x2B50;', '&#x1F680;', '&#x1F4BB;', '&#x2699;&#xFE0F;', '&#x1F310;', '&#x1F4A1;', '&#x1F6E0;&#xFE0F;', '&#x1F4E1;'];
+        for (let i = 0; i < 20; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkles';
+            sparkle.innerHTML = bgEmojis[Math.floor(Math.random() * bgEmojis.length)];
+            sparkle.style.left = Math.random() * 100 + 'vw';
+            sparkle.style.top = Math.random() * 100 + 'vh';
+            sparkle.style.animationDelay = Math.random() * 3 + 's';
+            sparkle.style.animationDuration = (2 + Math.random() * 3) + 's';
+            document.body.appendChild(sparkle);
+        }
+
+        // Floating golden particles
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = Math.random() * 100 + 'vh';
+            particle.style.animation = `pulse ${2 + Math.random() * 4}s ease-in-out infinite`;
+            particle.style.animationDelay = Math.random() * 3 + 's';
+            document.body.appendChild(particle);
+        }
+
+        // Click explosion
+        function explode(e, emojis) {
+            for (let i = 0; i < 10; i++) {
+                const emoji = document.createElement('div');
+                emoji.className = 'click-emoji';
+                emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = (e.clientX + (Math.random() - 0.5) * 250) + 'px';
+                emoji.style.top = (e.clientY + (Math.random() - 0.5) * 250) + 'px';
+                document.body.appendChild(emoji);
+                setTimeout(() => emoji.remove(), 700);
+            }
+        }
+    </script>
+</body>
+</html>
